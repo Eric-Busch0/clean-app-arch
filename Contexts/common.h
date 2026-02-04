@@ -1,5 +1,8 @@
+#include "initializable.h"
+
+// Formats context initialization and keeping a common context
 /* Used for all apps */
-struct CommonContext
+struct CommonContext : public Initializable
 {
     Memory&      memory;
     RxEthernet&  rx_eth;
@@ -25,6 +28,20 @@ struct CommonContext
             TftpService::instance()
         };
         return ctx;
+    }
+
+
+    void init() override
+    {
+        memory.init();
+        rx_eth.init();
+        tx_eth.init();
+        qspi.init();
+        i2c.init();
+        can.init();
+        can_bus.init();
+        boot.init();
+        tftp.init();
     }
 
 private:

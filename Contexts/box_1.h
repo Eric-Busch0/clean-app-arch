@@ -1,6 +1,8 @@
+#pragma once    
 #include "common.h"
+#include "initializable.h"
 
-struct PalContext {
+struct PalContext : Initializable {
     Spi& spi1;
     Spi& spi2;
 
@@ -8,9 +10,18 @@ struct PalContext {
     {
         Spi& spi3;
     }
+
+    void init()
+    {
+        spi1.init();
+        spi2.init();
+#if LANE == 3
+        spi3.init();
+#endif
+    }
 };
 
-struct DriverContext
+struct DriverContext : Initializable
 {
     Mil1553& mil_1553_bus;
 
@@ -23,24 +34,51 @@ struct DriverContext
 
     PressureSensor& pressure_sensor;
     ServoMotor& servo_motor;
+
+    void init() override
+    {
+        mil_1553_bus.init();
+        spi_adc1.init();
+        spi_adc2.init();
+#if LANE == 3
+        spi_adc3.init();
+#endif
+        pressure_sensor.init();
+        servo_motor.init();
+    }
 };
 
-struct ServiceContext
+struct ServiceContext : Initializable
 {
     MyNewService&   service;
+
+    void init() override
+    {
+        service.init();
+    }
 };
 
-struct LruContext
+struct LruContext : Initializable
 {
     Mdec& mdec;
+
+    void init() override
+    {
+        mdec.init();
+    }
 };
 
-struct SubsystemContext
+struct SubsystemContext : Initializable
 {
     RCS& rcs;
+
+    void init() override
+    {
+        rcs.init();
+    }
 };
 
-struct SystemAssembly
+struct SystemAssembly : Initializable
 {
     CommonContext   common;
     PalContext      pal;
@@ -97,7 +135,14 @@ struct SystemAssembly
 
         return sys;
     }
-
+    void init()
+    {
+        common.init();
+        pal.init();
+        drivers.init();
+        services.init();
+        subsystems.init();
+    }
 private:
     SystemAssembly(CommonContext ctx,
                    PalContext ptx,

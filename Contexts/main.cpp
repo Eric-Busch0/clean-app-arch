@@ -17,7 +17,11 @@ class App
 
         void run()
         {
-         
+            context.init();
+            while(1)
+            {
+                // Do stuff
+            }
         }
 
     private:
